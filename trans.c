@@ -22,6 +22,144 @@ int is_transpose(int M, int N, int A[N][M], int B[M][N]);
 char transpose_submit_desc[] = "Transpose submission";
 void transpose_submit(int M, int N, int A[N][M], int B[M][N])
 {
+    int i, j, k, l;
+    int v0, v1, v2, v3, v4, v5, v6, v7;
+
+    if (M == 32 && N == 32) {
+        for (i = 0; i < 32; i += 8) {
+            for (j = 0; j < 32; j += 8) {
+                if (i != j) {
+                    for (k = i; k < i + 8; k++) {
+                        v0 = A[k][j];
+                        v1 = A[k][j + 1];
+                        v2 = A[k][j + 2];
+                        v3 = A[k][j + 3];
+                        v4 = A[k][j + 4];
+                        v5 = A[k][j + 5];
+                        v6 = A[k][j + 6];
+                        v7 = A[k][j + 7];
+                        B[j][k] = v0;
+                        B[j + 1][k] = v1;
+                        B[j + 2][k] = v2;
+                        B[j + 3][k] = v3;
+                        B[j + 4][k] = v4;
+                        B[j + 5][k] = v5;
+                        B[j + 6][k] = v6;
+                        B[j + 7][k] = v7;
+                    }
+                } else {
+                    for (k = i; k < i + 8; k++) {
+                        v0 = A[k][j];
+                        v1 = A[k][j + 1];
+                        v2 = A[k][j + 2];
+                        v3 = A[k][j + 3];
+                        v4 = A[k][j + 4];
+                        v5 = A[k][j + 5];
+                        v6 = A[k][j + 6];
+                        v7 = A[k][j + 7];
+                        B[k][j] = v0;
+                        B[k][j + 1] = v1;
+                        B[k][j + 2] = v2;
+                        B[k][j + 3] = v3;
+                        B[k][j + 4] = v4;
+                        B[k][j + 5] = v5;
+                        B[k][j + 6] = v6;
+                        B[k][j + 7] = v7;
+                    }
+                    for (k = i; k < i + 8; k++) {
+                        for (l = k + 1; l < i + 8; l++) {
+                            v0 = B[k][l];
+                            B[k][l] = B[l][k];
+                            B[l][k] = v0;
+                        }
+                    }
+                }
+            }
+        }
+    } else if (M == 64 && N == 64) {
+        for (i = 0; i < 64; i += 8) {
+            for (j = 0; j < 64; j += 8) {
+                for (k = i; k < i + 4; k++) {
+                    v0 = A[k][j];
+                    v1 = A[k][j + 1];
+                    v2 = A[k][j + 2];
+                    v3 = A[k][j + 3];
+                    v4 = A[k][j + 4];
+                    v5 = A[k][j + 5];
+                    v6 = A[k][j + 6];
+                    v7 = A[k][j + 7];
+                    B[j][k] = v0;
+                    B[j + 1][k] = v1;
+                    B[j + 2][k] = v2;
+                    B[j + 3][k] = v3;
+                    B[j][k + 4] = v4;
+                    B[j + 1][k + 4] = v5;
+                    B[j + 2][k + 4] = v6;
+                    B[j + 3][k + 4] = v7;
+                }
+                for (k = j; k < j + 4; k++) {
+                    v0 = A[i + 4][k];
+                    v1 = A[i + 5][k];
+                    v2 = A[i + 6][k];
+                    v3 = A[i + 7][k];
+                    v4 = B[k][i + 4];
+                    v5 = B[k][i + 5];
+                    v6 = B[k][i + 6];
+                    v7 = B[k][i + 7];
+                    B[k][i + 4] = v0;
+                    B[k][i + 5] = v1;
+                    B[k][i + 6] = v2;
+                    B[k][i + 7] = v3;
+                    B[k + 4][i] = v4;
+                    B[k + 4][i + 1] = v5;
+                    B[k + 4][i + 2] = v6;
+                    B[k + 4][i + 3] = v7;
+                }
+                for (k = i + 4; k < i + 8; k++) {
+                    v0 = A[k][j + 4];
+                    v1 = A[k][j + 5];
+                    v2 = A[k][j + 6];
+                    v3 = A[k][j + 7];
+                    B[j + 4][k] = v0;
+                    B[j + 5][k] = v1;
+                    B[j + 6][k] = v2;
+                    B[j + 7][k] = v3;
+                }
+            }
+        }
+    } else {
+        for (j = 0; j < M; j += 8) {
+            for (i = 0; i < N; i += 24) {
+                if (j + 8 <= M) {
+                    for (k = i; k < i + 24 && k < N; k++) {
+                        v0 = A[k][j];
+                        v1 = A[k][j + 1];
+                        v2 = A[k][j + 2];
+                        v3 = A[k][j + 3];
+                        v4 = A[k][j + 4];
+                        v5 = A[k][j + 5];
+                        v6 = A[k][j + 6];
+                        v7 = A[k][j + 7];
+                        B[j][k] = v0;
+                        B[j + 1][k] = v1;
+                        B[j + 2][k] = v2;
+                        B[j + 3][k] = v3;
+                        B[j + 4][k] = v4;
+                        B[j + 5][k] = v5;
+                        B[j + 6][k] = v6;
+                        B[j + 7][k] = v7;
+                    }
+                } else {
+                    for (k = i; k < i + 24 && k < N; k++) {
+                        for (l = j; l < M; l++) {
+                            v0 = A[k][l];
+                            B[l][k] = v0;
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /*
